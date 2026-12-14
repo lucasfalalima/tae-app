@@ -1497,13 +1497,24 @@ function salvarCademi(aluno, nota, progresso){
 }
 /* ================= FIM PROGRESSO NO CADEMÍ ================= */
 
+/* Quem é o aluno. O Cademí manda o ID no endereço do treino (?aluno=123),
+   e essa é a fonte confiável: a memória do navegador pode ser apagada
+   (o Safari apaga a de sites "de terceiros") ou ser outra naquele aparelho. */
+function alunoAtual(){
+  const a = new URLSearchParams(window.location.search).get("aluno");
+  if(a && /^\d+$/.test(a)){
+    try{ localStorage.setItem("tae_aluno_atual", a); }catch(e){}
+    return a;
+  }
+  try{ return localStorage.getItem("tae_aluno_atual") || "visitante"; }catch(e){ return "visitante"; }
+}
 /* Guarda a nota da preparação (vale a mais alta) no aparelho e no Cademí. */
 function guardarNota(estrelas){
   let quem = "visitante";
   const local = { notas:{}, dias:[] };
   const k = "p-" + CODIGO;
   try{
-    quem = localStorage.getItem("tae_aluno_atual") || "visitante";
+    quem = alunoAtual();
     const chave = "tae_prep_" + quem;
     const notas = JSON.parse(localStorage.getItem(chave) || "{}");
     if(!notas[CODIGO] || estrelas > notas[CODIGO]){
@@ -1515,6 +1526,7 @@ function guardarNota(estrelas){
     localStorage.setItem("tae_notas_" + quem, JSON.stringify(local.notas));
     local.dias = JSON.parse(localStorage.getItem("tae_dias_" + quem) || "[]");
   }catch(e){}
+  if(local.notas[k] === undefined || estrelas > local.notas[k]) local.notas[k] = estrelas;
 
   if(quem === "visitante") return;
 
